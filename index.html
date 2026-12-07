@@ -56,10 +56,10 @@ nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:cent
   nav{padding:12px 16px;background:linear-gradient(rgba(5,5,5,.85),transparent);backdrop-filter:none}
   .nav-ig{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:13px;padding:8px 14px;border-radius:99px;background:rgba(255,255,255,.1);backdrop-filter:blur(10px);border:1px solid var(--line)}
   .nav-ig svg{width:16px;height:16px}
-  .tabbar{display:grid;grid-template-columns:repeat(5,1fr);gap:0;top:auto;position:fixed;z-index:60;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));
+  .tabbar{display:grid;grid-template-columns:repeat(6,1fr);gap:0;top:auto;position:fixed;z-index:60;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));
     background:rgba(18,18,20,.82);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);
     border:1px solid var(--line);border-radius:22px;padding:6px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
-  .tabbar a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px;border-radius:16px;font-size:10.5px;font-weight:800;color:var(--dim);transition:.25s}
+  .tabbar a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px;border-radius:16px;font-size:10px;font-weight:800;color:var(--dim);transition:.25s}
   .tabbar a span{font-size:20px;line-height:1;transition:transform .25s}
   .tabbar a.on{background:var(--red);color:#fff}
   .tabbar a.on span{transform:scale(1.15) rotate(-8deg)}
@@ -214,6 +214,32 @@ h2 em{font-style:normal;color:transparent;-webkit-text-stroke:2px var(--fg)}
   .card.cta-card{min-height:0;flex-direction:row;align-items:center;padding:22px}
   .card.cta-card b{font-size:22px}
   .card.cta-card .arrow{font-size:40px;align-self:center}
+}
+
+/* ПОСТЫ */
+.posts-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;align-items:start}
+.post{background:var(--bg2);border:2px solid var(--line);border-radius:24px;overflow:hidden;position:relative;transition:border-color .3s,transform .3s}
+.post:hover{border-color:var(--red);transform:translateY(-4px) rotate(-.4deg)}
+.post .pimg{width:100%;height:auto;max-height:460px;object-fit:cover;cursor:zoom-in;background:#000}
+.post .pbody{padding:22px 24px 24px}
+.post time{font:900 12px var(--display);letter-spacing:.15em;text-transform:uppercase;color:var(--red)}
+.post p{margin-top:10px;font-size:17px;color:#d8d4cc;overflow-wrap:anywhere}
+.post p a{color:var(--acid);text-decoration:underline}
+.post p.clamp{display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}
+.post .more{background:none;border:0;color:var(--acid);font:800 14px var(--body);margin-top:10px;cursor:pointer;padding:0}
+.post.fresh::before{content:"Новое";position:absolute;top:14px;right:14px;z-index:2;background:var(--acid);color:#000;font:900 11px var(--display);padding:6px 10px;text-transform:uppercase;transform:rotate(4deg)}
+.posts-empty{border:2px dashed var(--line);border-radius:24px;padding:clamp(28px,4vw,48px);display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.posts-empty b{font-family:var(--display);font-weight:900;font-size:clamp(20px,2.4vw,30px);text-transform:uppercase;line-height:1.1;display:block}
+.posts-empty span{color:var(--dim)}
+.posts-more{margin:24px auto 0;display:flex}
+@media (max-width:900px){
+  .posts-grid{grid-template-columns:1fr;gap:12px}
+  .post{border-radius:20px}
+  .post:hover{transform:none}
+  .post .pbody{padding:18px 18px 20px}
+  .post p{font-size:16px}
+  .posts-empty{flex-direction:column;align-items:stretch;border-radius:20px;padding:24px}
+  .posts-empty .btn{justify-content:center}
 }
 
 /* ЮМОР */
@@ -373,6 +399,7 @@ footer{border-top:1px solid var(--line);padding:28px clamp(16px,4vw,48px);displa
   <div class="menu" id="menu">
     <a href="#about">😂 Кто я?</a>
     <a href="#shows">🎤 Мои выступления</a>
+    <a href="#posts">📝 Посты</a>
     <a href="#humor">🔥 Мой юмор</a>
     <a href="#gallery">📸 Галерея</a>
     <a href="#contact">📩 Связаться</a>
@@ -470,6 +497,16 @@ footer{border-top:1px solid var(--line);padding:28px clamp(16px,4vw,48px);displa
   </div>
 </section>
 
+<!-- ПОСТЫ (берутся из data.json, пишутся через admin.html) -->
+<section id="posts">
+  <div class="wrap">
+    <div class="kicker">Посты</div>
+    <h2>Мысли<br><em>вслух</em></h2>
+    <div class="posts-grid" id="posts-grid"></div>
+    <button class="btn posts-more" id="posts-more" hidden>Показать ещё</button>
+  </div>
+</section>
+
 <!-- ЮМОР -->
 <section id="humor">
   <div class="wrap">
@@ -513,23 +550,7 @@ footer{border-top:1px solid var(--line);padding:28px clamp(16px,4vw,48px);displa
       <button data-f="fest">🤝 Фесты и коллеги</button>
       <button data-f="life">🌆 Вне сцены</button>
     </div>
-    <div class="gallery" id="gallery-grid">
-      <a class="g rv" data-cat="stage" href="stage-astana.jpg"><img src="stage-astana.jpg" width="933" height="1400" alt="Темирлан на сцене Astana Comedy Fest" loading="lazy"><span class="gl">Astana Comedy Fest</span></a>
-      <a class="g rv" data-cat="stage" href="stage-award.jpg"><img src="stage-award.jpg" width="1280" height="854" alt="Темирлан со статуэткой на сцене Stand Up Semey" loading="lazy"><span class="gl">🏆 Stand Up Semey</span></a>
-      <a class="g rv" data-cat="fest" href="fest-alem-crew.jpg"><img src="fest-alem-crew.jpg" width="1280" height="960" alt="Комики на Älem Comedy Fest" loading="lazy"><span class="gl">Älem Comedy Fest</span></a>
-      <a class="g rv" data-cat="life" href="life-neon.jpg"><img src="life-neon.jpg" width="853" height="1280" alt="Портрет Темирлана на фоне неоновых вывесок" loading="lazy"><span class="gl">Вечерний режим</span></a>
-      <a class="g rv" data-cat="stage" href="stage-central.jpg"><img src="stage-central.jpg" width="1080" height="1350" alt="Темирлан в Almaty Central Stand Up Club" loading="lazy"><span class="gl">Almaty Central Stand Up Club</span></a>
-      <a class="g rv" data-cat="stage" href="stage-duo.jpg"><img src="stage-duo.jpg" width="1280" height="854" alt="Темирлан с коллегой на сцене Stand Up Semey" loading="lazy"><span class="gl">Stand Up Semey</span></a>
-      <a class="g rv" data-cat="fest" href="fest-alem-1.jpg"><img src="fest-alem-1.jpg" width="1050" height="1400" alt="Темирлан с коллегой на Älem Comedy Fest" loading="lazy"><span class="gl">Älem Comedy Fest</span></a>
-      <a class="g rv" data-cat="life" href="life-road.jpg"><img src="life-road.jpg" width="960" height="1280" alt="Темирлан у дороги на фоне поля подсолнухов" loading="lazy"><span class="gl">Еду на гастроли (почти)</span></a>
-      <a class="g rv" data-cat="stage" href="stage-host.jpg"><img src="stage-host.jpg" width="1280" height="854" alt="Темирлан ведёт вечер Stand Up Semey" loading="lazy"><span class="gl">Ведущий вечера</span></a>
-      <a class="g rv" data-cat="fest" href="with-comic-2.jpg"><img src="with-comic-2.jpg" width="960" height="1280" alt="Темирлан с коллегой-комиком" loading="lazy"><span class="gl">Свои люди</span></a>
-      <a class="g rv" data-cat="stage" href="fest.jpg"><img src="fest.jpg" width="1600" height="1067" alt="Темирлан с микрофоном на Astana Comedy Fest" loading="lazy"><span class="gl">Astana Comedy Fest</span></a>
-      <a class="g rv" data-cat="fest" href="fest-alem-2.jpg"><img src="fest-alem-2.jpg" width="787" height="1400" alt="Темирлан с коллегой на Älem Comedy Fest" loading="lazy"><span class="gl">Älem Comedy Fest</span></a>
-      <a class="g rv" data-cat="life" href="life-portrait.jpg"><img src="life-portrait.jpg" width="933" height="1400" alt="Портрет Темирлана" loading="lazy"><span class="gl">Серьёзное лицо (редкость)</span></a>
-      <a class="g rv" data-cat="fest" href="with-comic-1.jpg"><img src="with-comic-1.jpg" width="720" height="1280" alt="Темирлан с коллегой-комиком на улице" loading="lazy"><span class="gl">Свои люди</span></a>
-      <a class="g rv" data-cat="life" href="bar.jpg"><img src="bar.jpg" width="1600" height="1066" alt="Темирлан в баре, руки скрещены" loading="lazy"><span class="gl">Охрана</span></a>
-    </div>
+    <div class="gallery" id="gallery-grid"></div>
   </div>
 </section>
 
@@ -565,6 +586,7 @@ footer{border-top:1px solid var(--line);padding:28px clamp(16px,4vw,48px);displa
 <nav class="tabbar" aria-label="Разделы">
   <a href="#about"><span>😂</span>Кто я</a>
   <a href="#shows"><span>🎤</span>Сцена</a>
+  <a href="#posts"><span>📝</span>Посты</a>
   <a href="#humor"><span>🔥</span>Юмор</a>
   <a href="#gallery"><span>📸</span>Фото</a>
   <a href="#contact"><span>📩</span>Связь</a>
@@ -610,10 +632,9 @@ footer{border-top:1px solid var(--line);padding:28px clamp(16px,4vw,48px);displa
   const c = $('#cursor');
   if (matchMedia('(hover:hover)').matches) {
     addEventListener('mousemove', e => { c.style.left = e.clientX + 'px'; c.style.top = e.clientY + 'px'; });
-    document.querySelectorAll('a,button,.g,.yt,.clip,input').forEach(el => {
-      el.addEventListener('mouseenter', () => c.classList.add('big'));
-      el.addEventListener('mouseleave', () => c.classList.remove('big'));
-    });
+    // через делегирование — работает и для плиток, которые дорисуются из data.json
+    const HOT = 'a,button,.g,.yt,.clip,input,.pimg';
+    addEventListener('mouseover', e => c.classList.toggle('big', !!e.target.closest(HOT)));
   }
 
   // звук у вертикального видео
@@ -717,23 +738,68 @@ footer{border-top:1px solid var(--line);padding:28px clamp(16px,4vw,48px);displa
     if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1);
   });
 
-  // галерея: клик по фото открывает просмотр по текущему фильтру
-  const tiles = [...document.querySelectorAll('.g')];
-  tiles.forEach(g => g.addEventListener('click', e => {
+  // экранирование текста из data.json
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+
+  // галерея: плитки рисуются из data.json, клик открывает просмотр по текущему фильтру
+  const grid = $('#gallery-grid');
+  const chips = [...document.querySelectorAll('#chips button')];
+  let tiles = [], filter = 'all';
+  const applyFilter = () => tiles.forEach(t => t.classList.toggle('hide', filter !== 'all' && t.dataset.cat !== filter));
+  const renderGallery = items => {
+    grid.innerHTML = items.map(g => `<a class="g rv" data-cat="${esc(g.cat)}" href="${esc(g.src)}"><img src="${esc(g.src)}"${g.w ? ` width="${+g.w}" height="${+g.h}"` : ''} alt="${esc(g.alt || g.cap || 'Фото Темирлана')}" loading="lazy">${g.cap ? `<span class="gl">${esc(g.cap)}</span>` : ''}</a>`).join('');
+    tiles = [...grid.querySelectorAll('.g')];
+    tiles.forEach(t => io.observe(t));
+    chips.forEach(b => {
+      const f = b.dataset.f, cnt = f === 'all' ? tiles.length : tiles.filter(t => t.dataset.cat === f).length;
+      b.querySelector('i')?.remove();
+      b.insertAdjacentHTML('beforeend', `<i>${cnt}</i>`);
+    });
+    applyFilter();
+  };
+  grid.addEventListener('click', e => {
+    const g = e.target.closest('.g'); if (!g) return;
     e.preventDefault();
     const visible = tiles.filter(t => !t.classList.contains('hide'));
-    openLb(visible.map(t => ({ src: t.getAttribute('href'), alt: t.querySelector('img').alt, cap: t.querySelector('.gl').textContent })), visible.indexOf(g));
-  }));
+    openLb(visible.map(t => ({ src: t.getAttribute('href'), alt: t.querySelector('img').alt, cap: t.querySelector('.gl')?.textContent || '' })), visible.indexOf(g));
+  });
+  chips.forEach(b => b.onclick = () => {
+    filter = b.dataset.f;
+    chips.forEach(c => c.classList.toggle('on', c === b));
+    applyFilter();
+  });
 
-  // фильтры галереи
-  const chips = [...document.querySelectorAll('#chips button')];
-  chips.forEach(b => {
-    const f = b.dataset.f, cnt = f === 'all' ? tiles.length : tiles.filter(t => t.dataset.cat === f).length;
-    b.insertAdjacentHTML('beforeend', `<i>${cnt}</i>`);
-    b.onclick = () => {
-      chips.forEach(c => c.classList.toggle('on', c === b));
-      tiles.forEach(t => t.classList.toggle('hide', f !== 'all' && t.dataset.cat !== f));
-    };
+  // посты: новые сверху, длинный текст сворачивается
+  const pgrid = $('#posts-grid'), pmore = $('#posts-more');
+  const fmtDate = d => new Date(d).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+  const linkify = s => esc(s).replace(/https?:\/\/[^\s<]+/g, u => `<a href="${u}" target="_blank" rel="noopener nofollow">${u}</a>`).replace(/\n/g, '<br>');
+  let posts = [], shown = 0;
+  const PAGE = matchMedia('(max-width:900px)').matches ? 3 : 6;
+  const renderPosts = more => {
+    if (!posts.length) {
+      pgrid.style.display = 'block';
+      pgrid.innerHTML = `<div class="posts-empty rv"><div><b>Пока тихо 🤫</b><span>Темирлан придумывает, что написать. Свежее — в Instagram.</span></div><a class="btn fill" href="https://www.instagram.com/temirlan_aitkazinov/" target="_blank" rel="noopener">Открыть Instagram ↗</a></div>`;
+      io.observe(pgrid.firstElementChild); return;
+    }
+    const from = shown; shown = Math.min(posts.length, shown + (more || PAGE));
+    pgrid.insertAdjacentHTML('beforeend', posts.slice(from, shown).map((p, i) => `
+      <article class="post rv${from + i === 0 && Date.now() - new Date(p.date) < 7 * 864e5 ? ' fresh' : ''}">
+        ${p.img ? `<img class="pimg" src="${esc(p.img)}"${p.w ? ` width="${+p.w}" height="${+p.h}"` : ''} alt="Фото к посту" loading="lazy">` : ''}
+        <div class="pbody"><time datetime="${esc(p.date)}">${fmtDate(p.date)}</time>${p.text ? `<p>${linkify(p.text)}</p>` : ''}</div>
+      </article>`).join(''));
+    [...pgrid.children].slice(from).forEach(el => {
+      io.observe(el);
+      const t = el.querySelector('p');
+      if (t) { t.classList.add('clamp'); if (t.scrollHeight > t.clientHeight + 4) t.insertAdjacentHTML('afterend', '<button class="more">Читать дальше ↓</button>'); else t.classList.remove('clamp'); }
+    });
+    pmore.hidden = shown >= posts.length;
+  };
+  pmore.onclick = () => renderPosts(PAGE);
+  pgrid.addEventListener('click', e => {
+    const m = e.target.closest('.more');
+    if (m) { m.previousElementSibling.classList.remove('clamp'); m.remove(); return; }
+    const img = e.target.closest('.pimg');
+    if (img) openLb([{ src: img.getAttribute('src'), alt: img.alt, cap: img.closest('.post').querySelector('time').textContent }], 0);
   });
 
   // клипы со сцены
@@ -748,7 +814,7 @@ footer{border-top:1px solid var(--line);padding:28px clamp(16px,4vw,48px);displa
   const so = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) tabs.forEach(t => t.classList.toggle('on', t.getAttribute('href') === '#' + e.target.id));
   }), { rootMargin: '-45% 0px -50% 0px' });
-  ['about','shows','humor','gallery','contact'].forEach(id => so.observe(document.getElementById(id)));
+  ['about','shows','posts','humor','gallery','contact'].forEach(id => so.observe(document.getElementById(id)));
   const top = new IntersectionObserver(es => { if (es[0].isIntersecting) tabs.forEach(t => t.classList.remove('on')); }, { threshold: .5 });
   top.observe($('#top'));
 
@@ -758,6 +824,15 @@ footer{border-top:1px solid var(--line);padding:28px clamp(16px,4vw,48px);displa
   // появление при скролле
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
   document.querySelectorAll('.rv').forEach(el => io.observe(el));
+
+  // контент из data.json (?t= — чтобы браузер не показывал старую копию после правок в админке)
+  fetch('data.json?t=' + Date.now(), { cache: 'no-store' })
+    .then(r => { if (!r.ok) throw r.status; return r.json(); })
+    .then(d => {
+      posts = (d.posts || []).slice().sort((a, b) => new Date(b.date) - new Date(a.date));
+      renderPosts(); renderGallery(d.gallery || []);
+    })
+    .catch(() => { pgrid.innerHTML = grid.innerHTML = '<p style="color:var(--dim)">Не получилось загрузить. Обнови страницу.</p>'; });
 })();
 </script>
 </body>
