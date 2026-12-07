@@ -216,6 +216,40 @@ h2 em{font-style:normal;color:transparent;-webkit-text-stroke:2px var(--fg)}
   .card.cta-card .arrow{font-size:40px;align-self:center}
 }
 
+/* АФИША */
+.hero-ev{display:inline-flex;align-items:center;gap:10px;margin-bottom:22px;background:var(--acid);color:#000;font-weight:800;font-size:15px;padding:9px 16px 9px 12px;border-radius:99px;transform:rotate(-2deg);transition:.2s;max-width:100%}
+.hero-ev b{font-family:var(--display);font-weight:900;text-transform:uppercase;font-size:13px;white-space:nowrap}
+.hero-ev span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hero-ev:hover{transform:rotate(0) scale(1.04);box-shadow:6px 6px 0 var(--red)}
+.afisha{padding-top:clamp(64px,8vw,110px)}
+.evs{display:grid;gap:16px}
+.ev{display:grid;grid-template-columns:minmax(0,320px) 1fr;background:var(--bg2);border:2px solid var(--line);border-radius:28px;overflow:hidden;transition:border-color .3s,transform .3s;position:relative}
+.ev:hover{border-color:var(--red);transform:rotate(-.4deg)}
+.ev.noimg{grid-template-columns:1fr}
+.ev .evimg{width:100%;height:100%;max-height:520px;object-fit:cover;cursor:zoom-in;background:#000}
+.evbody{padding:clamp(22px,3vw,40px);display:flex;flex-direction:column;gap:14px;min-width:0}
+.evdate{display:flex;align-items:center;gap:16px}
+.evdate b{font-family:var(--display);font-weight:900;font-size:clamp(56px,7vw,96px);line-height:.85;letter-spacing:-.05em;color:var(--red)}
+.evdate span{font-family:var(--display);font-weight:900;text-transform:uppercase;font-size:clamp(15px,1.6vw,20px);line-height:1.15}
+.evdate span i{font-style:normal;color:var(--dim);display:block;font-size:.8em}
+.ev h3{font-family:var(--display);font-weight:900;font-size:clamp(24px,3vw,40px);line-height:1;text-transform:uppercase;letter-spacing:-.02em;overflow-wrap:anywhere}
+.ev .evplace{font-weight:800;font-size:18px}
+.ev .evnote{color:#d8d4cc;overflow-wrap:anywhere}
+.evfoot{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:auto;padding-top:8px}
+.evprice{font-family:var(--display);font-weight:900;font-size:clamp(18px,2vw,24px);color:var(--acid)}
+.evsoon{position:absolute;top:16px;right:16px;z-index:2;background:var(--acid);color:#000;font:900 12px var(--display);padding:7px 12px;text-transform:uppercase;transform:rotate(3deg)}
+@media (max-width:900px){
+  .hero-ev{margin-bottom:16px;font-size:13px;align-self:flex-start}
+  .hero-ev b{font-size:11px}
+  .ev,.ev.noimg{grid-template-columns:1fr;border-radius:22px}
+  .ev:hover{transform:none}
+  .ev .evimg{max-height:none;height:auto}
+  .evbody{padding:20px}
+  .evdate b{font-size:60px}
+  .ev .evplace{font-size:16px}
+  .evfoot .btn{flex:1;justify-content:center}
+}
+
 /* ПОСТЫ */
 .posts-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;align-items:start}
 .post{background:var(--bg2);border:2px solid var(--line);border-radius:24px;overflow:hidden;position:relative;transition:border-color .3s,transform .3s}
@@ -397,6 +431,7 @@ footer{border-top:1px solid var(--line);padding:28px clamp(16px,4vw,48px);displa
   <a class="nav-ig" href="https://www.instagram.com/temirlan_aitkazinov/" target="_blank" rel="noopener">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg>Подписаться</a>
   <div class="menu" id="menu">
+    <a href="#afisha" id="menu-afisha" hidden>🎟 Афиша</a>
     <a href="#about">😂 Кто я?</a>
     <a href="#shows">🎤 Мои выступления</a>
     <a href="#posts">📝 Посты</a>
@@ -408,6 +443,7 @@ footer{border-top:1px solid var(--line);padding:28px clamp(16px,4vw,48px);displa
 
 <header class="hero" id="top">
   <div class="hero-text">
+    <a class="hero-ev" id="hero-ev" href="#afisha" hidden></a>
     <h1>
       <span class="l glitch" data-t="ТЕМИРЛАН">ТЕМИРЛАН</span>
       <span class="l l2 glitch" data-t="АЙТКАЗИНОВ">АЙТКАЗИНОВ</span>
@@ -434,6 +470,15 @@ footer{border-top:1px solid var(--line);padding:28px clamp(16px,4vw,48px);displa
 
 <div class="marquee"><div class="track" id="m1"></div></div>
 <div class="marquee alt"><div class="track" id="m2"></div></div>
+
+<!-- АФИША (из data.json; видна, только если есть включённые будущие события) -->
+<section id="afisha" class="afisha" hidden>
+  <div class="wrap">
+    <div class="kicker">Афиша</div>
+    <h2>Скоро<br><em>на сцене</em></h2>
+    <div class="evs" id="evs"></div>
+  </div>
+</section>
 
 <!-- КТО Я -->
 <section id="about">
@@ -771,6 +816,44 @@ footer{border-top:1px solid var(--line);padding:28px clamp(16px,4vw,48px);displa
 
   // посты: новые сверху, длинный текст сворачивается
   const pgrid = $('#posts-grid'), pmore = $('#posts-more');
+  // афиша: показываем только включённые и ещё не прошедшие события, ближайшее первым
+  const MON = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+  const WD = ['вс','пн','вт','ср','чт','пт','сб'];
+  const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : '';
+  const renderAfisha = events => {
+    const today = ymd(new Date());
+    const list = events.filter(e => e.on !== false && e.date >= today).sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')));
+    if (!list.length) return;
+    $('#afisha').hidden = false; $('#menu-afisha').hidden = false;
+    const days = e => Math.round((new Date(e.date + 'T00:00') - new Date(today + 'T00:00')) / 864e5);
+    const soon = n => n === 0 ? 'Сегодня!' : n === 1 ? 'Завтра!' : n <= 7 ? `Через ${n} ${word(n) === 'год' ? 'день' : word(n) === 'года' ? 'дня' : 'дней'}` : '';
+    const f = list[0], fd = new Date(f.date + 'T00:00');
+    const he = $('#hero-ev');
+    he.innerHTML = `🎟 <b>${fd.getDate()} ${MON[fd.getMonth()].slice(0, 3)}</b><span>${esc(f.city || f.title)} — ${safeUrl(f.link) ? 'билеты' : 'подробнее'} →</span>`;
+    he.hidden = false;
+    $('#evs').innerHTML = list.map(e => {
+      const d = new Date(e.date + 'T00:00'), s = soon(days(e)), link = safeUrl(e.link);
+      return `<article class="ev rv${e.img ? '' : ' noimg'}">
+        ${s ? `<span class="evsoon">${s}</span>` : ''}
+        ${e.img ? `<img class="evimg" src="${esc(e.img)}"${e.w ? ` width="${+e.w}" height="${+e.h}"` : ''} alt="Афиша: ${esc(e.title)}" loading="lazy">` : ''}
+        <div class="evbody">
+          <div class="evdate"><b>${d.getDate()}</b><span>${MON[d.getMonth()]}<i>${WD[d.getDay()]}${e.time ? ', ' + esc(e.time) : ''}</i></span></div>
+          <h3>${esc(e.title)}</h3>
+          ${e.city || e.place ? `<div class="evplace">📍 ${esc([e.city, e.place].filter(Boolean).join(' · '))}</div>` : ''}
+          ${e.note ? `<p class="evnote">${linkify(e.note)}</p>` : ''}
+          <div class="evfoot">${e.price ? `<span class="evprice">${esc(e.price)}</span>` : ''}
+            ${link ? `<a class="btn fill" href="${esc(link)}" target="_blank" rel="noopener">🎟 Купить билет</a>` : `<a class="btn" href="https://www.instagram.com/temirlan_aitkazinov/" target="_blank" rel="noopener">Бронь в директ ↗</a>`}</div>
+        </div>
+      </article>`;
+    }).join('');
+    $('#evs').querySelectorAll('.ev').forEach(el => io.observe(el));
+  };
+  $('#evs').addEventListener('click', e => {
+    const img = e.target.closest('.evimg');
+    if (img) openLb([{ src: img.getAttribute('src'), alt: img.alt, cap: img.closest('.ev').querySelector('h3').textContent }], 0);
+  });
+
   const fmtDate = d => new Date(d).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
   const linkify = s => esc(s).replace(/https?:\/\/[^\s<]+/g, u => `<a href="${u}" target="_blank" rel="noopener nofollow">${u}</a>`).replace(/\n/g, '<br>');
   let posts = [], shown = 0;
@@ -814,7 +897,7 @@ footer{border-top:1px solid var(--line);padding:28px clamp(16px,4vw,48px);displa
   const so = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) tabs.forEach(t => t.classList.toggle('on', t.getAttribute('href') === '#' + e.target.id));
   }), { rootMargin: '-45% 0px -50% 0px' });
-  ['about','shows','posts','humor','gallery','contact'].forEach(id => so.observe(document.getElementById(id)));
+  ['afisha','about','shows','posts','humor','gallery','contact'].forEach(id => so.observe(document.getElementById(id)));
   const top = new IntersectionObserver(es => { if (es[0].isIntersecting) tabs.forEach(t => t.classList.remove('on')); }, { threshold: .5 });
   top.observe($('#top'));
 
@@ -830,7 +913,7 @@ footer{border-top:1px solid var(--line);padding:28px clamp(16px,4vw,48px);displa
     .then(r => { if (!r.ok) throw r.status; return r.json(); })
     .then(d => {
       posts = (d.posts || []).slice().sort((a, b) => new Date(b.date) - new Date(a.date));
-      renderPosts(); renderGallery(d.gallery || []);
+      renderAfisha(d.events || []); renderPosts(); renderGallery(d.gallery || []);
     })
     .catch(() => { pgrid.innerHTML = grid.innerHTML = '<p style="color:var(--dim)">Не получилось загрузить. Обнови страницу.</p>'; });
 })();

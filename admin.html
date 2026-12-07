@@ -35,7 +35,7 @@ h2{font:900 20px/1.1 var(--display);text-transform:uppercase;margin-bottom:14px}
 .box h1{margin-bottom:6px}
 .box>.dim{margin-bottom:22px}
 label{display:block;font-weight:800;font-size:14px;margin:14px 0 6px}
-input[type=text],input[type=password],textarea,select{width:100%;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:14px;padding:13px 14px;font:16px var(--body);outline:none;transition:border-color .2s}
+input[type=text],input[type=password],input[type=url],input[type=date],input[type=time],textarea,select{color-scheme:dark;width:100%;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:14px;padding:13px 14px;font:16px var(--body);outline:none;transition:border-color .2s}
 input:focus,textarea:focus,select:focus{border-color:var(--red)}
 textarea{min-height:140px;resize:vertical}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:800 15px var(--body);padding:14px 22px;border-radius:99px;border:2px solid var(--fg);background:none;color:var(--fg);cursor:pointer;transition:.2s;text-decoration:none}
@@ -84,6 +84,23 @@ main{max-width:1100px;margin:0 auto;padding:20px clamp(16px,4vw,40px) 120px}
 .gi b{font-size:13px;line-height:1.3;overflow-wrap:anywhere}
 .gi span{font-size:12px;color:var(--dim)}
 .gi .btn{margin-top:auto}
+.chk{display:flex;align-items:center;gap:10px;font-weight:800;margin-top:16px;cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:var(--red)}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 14px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.btns .btn.full{flex:1}
+.cur{display:flex;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap}
+.cur img{width:84px;height:84px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
+.ei{display:grid;grid-template-columns:84px 1fr;gap:14px;background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:12px}
+.ei.off{opacity:.55}
+.ei img,.ei .noimg{width:84px;height:110px;object-fit:cover;border-radius:12px;background:var(--bg3)}
+.ei .noimg{display:grid;place-items:center;font-size:30px}
+.ei time{font:900 11px var(--display);color:var(--red);letter-spacing:.1em;text-transform:uppercase}
+.ei b{display:block;font-size:17px;line-height:1.25;margin:2px 0;overflow-wrap:anywhere}
+.ei .st{display:inline-block;font-size:12px;font-weight:800;padding:3px 10px;border-radius:99px;background:var(--bg3);margin-top:4px}
+.ei .st.on{background:var(--acid);color:#000}
+.ei .acts2{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.card.editing{border-color:var(--acid)}
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:50;width:max-content;max-width:calc(100% - 24px);background:var(--fg);color:var(--bg);font-weight:800;padding:14px 20px;border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
 .toast.ok{background:var(--acid);color:#000}
 .toast.bad{background:var(--red);color:#fff}
@@ -95,6 +112,8 @@ main{max-width:1100px;margin:0 auto;padding:20px clamp(16px,4vw,40px) 120px}
   .pi img,.pi .noimg{width:72px;height:72px}
   .pi .btn{grid-column:1/-1}
   .glist{grid-template-columns:repeat(2,1fr);gap:8px}
+  .row3{grid-template-columns:1fr}
+  .ei .acts2 .btn{flex:1}
   header h1{font-size:17px}
 }
 </style>
@@ -164,6 +183,7 @@ main{max-width:1100px;margin:0 auto;padding:20px clamp(16px,4vw,40px) 120px}
   <main>
     <div class="tabs">
       <button class="on" data-tab="posts">📝 Посты</button>
+      <button data-tab="afisha">🎟 Афиша</button>
       <button data-tab="gallery">📸 Галерея</button>
     </div>
 
@@ -182,6 +202,43 @@ main{max-width:1100px;margin:0 auto;padding:20px clamp(16px,4vw,40px) 120px}
       </form>
       <div class="list-head"><h2>Посты на сайте</h2><span class="dim small" id="p-total"></span></div>
       <div class="plist" id="p-list"></div>
+    </section>
+
+    <section id="t-afisha" hidden>
+      <form class="card" id="f-ev">
+        <h2 id="e-head">Новое событие</h2>
+        <p class="dim small">Концерт, сольник, открытый микрофон — всё, что скоро. Прошедшие события сами пропадают с сайта на следующий день.</p>
+        <label for="e-title">Название *</label>
+        <input type="text" id="e-title" maxlength="120" placeholder="Например: Сольный концерт «Пошлый, но женат»" required>
+        <div class="row">
+          <div><label for="e-date">Дата *</label><input type="date" id="e-date" required></div>
+          <div><label for="e-time">Время</label><input type="time" id="e-time"></div>
+        </div>
+        <div class="row">
+          <div><label for="e-city">Город</label><input type="text" id="e-city" maxlength="60" placeholder="Алматы"></div>
+          <div><label for="e-place">Место</label><input type="text" id="e-place" maxlength="100" placeholder="Almaty Central Stand Up Club"></div>
+        </div>
+        <div class="row">
+          <div><label for="e-price">Цена</label><input type="text" id="e-price" maxlength="60" placeholder="от 5 000 ₸"></div>
+          <div><label for="e-link">Ссылка на билеты</label><input type="text" inputmode="url" autocapitalize="none" spellcheck="false" id="e-link" maxlength="500" placeholder="https://…"></div>
+        </div>
+        <label for="e-note">Описание (необязательно)</label>
+        <textarea id="e-note" maxlength="600" style="min-height:90px" placeholder="18+, новый материал, вход с 19:30…"></textarea>
+        <div class="cur" id="e-cur" hidden></div>
+        <div class="pick">
+          <label class="btn sm" for="e-file" style="margin:0" id="e-filelbl">🖼 Добавить афишу (картинку)</label>
+          <input type="file" id="e-file" accept="image/*">
+          <button type="button" class="btn sm" id="e-clear" hidden>Убрать</button>
+        </div>
+        <div class="previews" id="e-prev"></div>
+        <label class="chk"><input type="checkbox" id="e-on" checked> Показывать на сайте</label>
+        <div class="btns">
+          <button class="btn fill full act" id="e-btn">Добавить в афишу</button>
+          <button type="button" class="btn full" id="e-cancel" hidden>Отмена</button>
+        </div>
+      </form>
+      <div class="list-head"><h2>События</h2><span class="dim small" id="e-total"></span></div>
+      <div class="plist" id="e-list"></div>
     </section>
 
     <section id="t-gallery" hidden>
@@ -225,7 +282,7 @@ main{max-width:1100px;margin:0 auto;padding:20px clamp(16px,4vw,40px) 120px}
 
   let cfg = null;            // admin.json
   let S = null;              // { token, repo, branch } после входа
-  let data = { posts: [], gallery: [] };
+  let data = { posts: [], gallery: [], events: [] };
   let busy = false;
 
   /* ---------- мелочи ---------- */
@@ -243,6 +300,8 @@ main{max-width:1100px;margin:0 auto;padding:20px clamp(16px,4vw,40px) 120px}
   const setBusy = b => { busy = b; document.querySelectorAll('.act,.btn.danger').forEach(x => x.disabled = b); };
   const stamp = () => new Date().toISOString().replace(/\D/g, '').slice(0, 14);
   const rnd = () => Math.random().toString(36).slice(2, 7);
+  const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const fmtDay = e => new Date(e.date + 'T00:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric', weekday: 'short' }) + (e.time ? ', ' + e.time : '');
   const fmt = d => new Date(d).toLocaleString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
   /* ---------- шифрование токена ---------- */
@@ -276,8 +335,8 @@ main{max-width:1100px;margin:0 auto;padding:20px clamp(16px,4vw,40px) 120px}
   const R = () => `/repos/${S.repo}`;
   const headSha = async () => (await gh(`${R()}/git/ref/heads/${S.branch}`)).object.sha;
   const readData = async ref => {
-    try { const d = JSON.parse(await gh(`${R()}/contents/data.json?ref=${ref}`, { raw: true })); d.posts ||= []; d.gallery ||= []; return d; }
-    catch (e) { if (e.status === 404) return { posts: [], gallery: [] }; throw e; }
+    try { const d = JSON.parse(await gh(`${R()}/contents/data.json?ref=${ref}`, { raw: true })); d.posts ||= []; d.gallery ||= []; d.events ||= []; return d; }
+    catch (e) { if (e.status === 404) return { posts: [], gallery: [], events: [] }; throw e; }
   };
 
   // одно действие = один коммит: blobs → tree → commit → сдвиг ветки
@@ -313,7 +372,7 @@ main{max-width:1100px;margin:0 auto;padding:20px clamp(16px,4vw,40px) 120px}
 
   // файл удаляем, только если он больше нигде не используется
   const unusedFiles = async (d, ctx, files) => {
-    const used = new Set([...d.posts.map(p => p.img), ...d.gallery.map(g => g.src)]);
+    const used = new Set([...d.posts.map(p => p.img), ...d.gallery.map(g => g.src), ...(d.events || []).map(e => e.img)]);
     const out = [];
     for (const f of new Set(files.filter(Boolean))) {
       if (used.has(f) || !(await ctx.exists(f))) continue;
@@ -369,6 +428,27 @@ main{max-width:1100px;margin:0 auto;padding:20px clamp(16px,4vw,40px) 120px}
         <div><time>${fmt(p.date)}</time><p>${esc(p.text) || '<span class="dim">(только фото)</span>'}</p></div>
         <button class="btn sm danger" data-del-post="${esc(p.id)}">Удалить</button>
       </div>`).join('') : '<div class="empty">Постов пока нет. Напиши первый — он сразу появится на сайте.</div>';
+    const today = ymd(new Date());
+    const evs = data.events.slice().sort((a, b) => {
+      const pa = a.date < today, pb = b.date < today;          // прошедшие — в конец
+      if (pa !== pb) return pa ? 1 : -1;
+      const k = (a.date + (a.time || '')).localeCompare(b.date + (b.time || ''));
+      return pa ? -k : k;
+    });
+    $('#e-total').textContent = evs.length ? `всего: ${evs.length}` : '';
+    $('#e-list').innerHTML = evs.length ? evs.map(e => {
+      const past = e.date < today, on = e.on !== false;
+      const st = past ? '<span class="st">⏱ Прошло — на сайте не видно</span>' : on ? '<span class="st on">● На сайте</span>' : '<span class="st">Скрыто</span>';
+      return `<div class="ei${past || !on ? ' off' : ''}">
+        ${e.img ? imgTag(e.img) : '<div class="noimg">🎟</div>'}
+        <div><time>${fmtDay(e)}</time><b>${esc(e.title)}</b><span class="dim small">${esc([e.city, e.place].filter(Boolean).join(' · '))}</span><br>${st}</div>
+        <div class="acts2">
+          ${past ? '' : `<button class="btn sm act" data-ev-toggle="${esc(e.id)}">${on ? '🙈 Скрыть' : '👁 Показать'}</button>`}
+          <button class="btn sm" data-ev-edit="${esc(e.id)}">✏️ Изменить</button>
+          <button class="btn sm danger" data-ev-del="${esc(e.id)}">Удалить</button>
+        </div>
+      </div>`;
+    }).join('') : '<div class="empty">Событий нет. Добавь ближайший концерт — на сайте появится раздел «Афиша».</div>';
     $('#g-total').textContent = `всего: ${data.gallery.length}`;
     $('#g-list').innerHTML = data.gallery.length ? data.gallery.map((g, i) => `
       <div class="gi">
@@ -465,8 +545,7 @@ main{max-width:1100px;margin:0 auto;padding:20px clamp(16px,4vw,40px) 120px}
   /* ---------- вкладки ---------- */
   document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
     document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
-    $('#t-posts').hidden = b.dataset.tab !== 'posts';
-    $('#t-gallery').hidden = b.dataset.tab !== 'gallery';
+    ['posts', 'afisha', 'gallery'].forEach(t => $('#t-' + t).hidden = b.dataset.tab !== t);
   });
 
   // общий запуск действия: блокируем кнопки, показываем статус
@@ -511,6 +590,83 @@ main{max-width:1100px;margin:0 auto;padding:20px clamp(16px,4vw,40px) 120px}
       const p = d.posts.find(x => x.id === id);
       d.posts = d.posts.filter(x => x.id !== id);
       return { remove: await unusedFiles(d, ctx, [p && p.img]) };
+    }));
+  };
+
+  /* ---------- афиша ---------- */
+  const eF = { title: $('#e-title'), date: $('#e-date'), time: $('#e-time'), city: $('#e-city'), place: $('#e-place'), price: $('#e-price'), link: $('#e-link'), note: $('#e-note') };
+  const eFile = $('#e-file');
+  let editId = null, dropImg = false;
+  eFile.onchange = () => { previews(eFile.files, $('#e-prev')); $('#e-clear').hidden = !eFile.files.length; };
+  $('#e-clear').onclick = () => { eFile.value = ''; eFile.onchange(); };
+  const resetEv = () => {
+    editId = null; dropImg = false;
+    Object.values(eF).forEach(i => i.value = ''); $('#e-on').checked = true;
+    eFile.value = ''; eFile.onchange();
+    $('#e-cur').hidden = true; $('#e-cur').innerHTML = '';
+    $('#e-head').textContent = 'Новое событие'; $('#e-btn').textContent = 'Добавить в афишу';
+    $('#e-filelbl').textContent = '🖼 Добавить афишу (картинку)';
+    $('#e-cancel').hidden = true; $('#f-ev').classList.remove('editing');
+  };
+  $('#e-cancel').onclick = resetEv;
+  const curImg = e => {
+    const c = $('#e-cur');
+    c.hidden = !e.img || dropImg;
+    c.innerHTML = e.img ? `${imgTag(e.img)}<span class="dim small">Текущая афиша</span><button type="button" class="btn sm" id="e-drop">Убрать афишу</button>` : '';
+    if (e.img) $('#e-drop').onclick = () => { dropImg = true; c.hidden = true; };
+  };
+
+  $('#f-ev').onsubmit = async ev => {
+    ev.preventDefault();
+    const v = Object.fromEntries(Object.entries(eF).map(([k, i]) => [k, i.value.trim()]));
+    if (!v.title || !v.date) return toast('Нужны название и дата', 'bad', 4000);
+    if (v.link && !/^https?:\/\//i.test(v.link)) v.link = 'https://' + v.link;
+    const on = $('#e-on').checked, file = eFile.files[0], id = editId, drop = dropImg;
+    const ok = await run(id ? 'Сохраняю изменения…' : 'Добавляю в афишу…', async () => {
+      let img = null;
+      if (file) { toast('Сжимаю афишу…'); img = await compress(file); img.path = `uploads/afisha-${stamp()}-${rnd()}.jpg`; toast('Сохраняю…'); }
+      await transact(id ? `Афиша: изменено «${v.title}»` : `Афиша: ${v.title}`, async (d, ctx) => {
+        let e = id && d.events.find(x => x.id === id);
+        if (id && !e) throw Object.assign(new Error(), { status: 404 });
+        const old = e && e.img;
+        if (!e) { e = { id: 'e' + stamp() + rnd() }; d.events.push(e); }
+        Object.assign(e, v, { on });
+        Object.keys(v).forEach(k => { if (!v[k]) delete e[k]; });
+        if (img) Object.assign(e, { img: img.path, w: img.w, h: img.h });
+        else if (drop) { delete e.img; delete e.w; delete e.h; }
+        return { add: img ? [{ path: img.path, b64: img.b64 }] : [], remove: old && old !== e.img ? await unusedFiles(d, ctx, [old]) : [] };
+      });
+    });
+    if (ok) resetEv();
+  };
+
+  $('#e-list').onclick = e => {
+    const t = e.target.closest('[data-ev-toggle],[data-ev-edit],[data-ev-del]'); if (!t || busy) return;
+    if (t.dataset.evEdit) {
+      const x = data.events.find(y => y.id === t.dataset.evEdit); if (!x) return;
+      resetEv(); editId = x.id;
+      Object.entries(eF).forEach(([k, i]) => i.value = x[k] || '');
+      $('#e-on').checked = x.on !== false;
+      curImg(x);
+      $('#e-head').textContent = 'Изменить событие'; $('#e-btn').textContent = 'Сохранить изменения';
+      $('#e-filelbl').textContent = x.img ? '🖼 Заменить афишу' : '🖼 Добавить афишу (картинку)';
+      $('#e-cancel').hidden = false; $('#f-ev').classList.add('editing');
+      $('#f-ev').scrollIntoView({ behavior: 'smooth' });
+      return;
+    }
+    if (t.dataset.evToggle) {
+      const id = t.dataset.evToggle;
+      return run('Сохраняю…', () => transact('Афиша: показ включён/выключен', d => {
+        const x = d.events.find(y => y.id === id); if (x) x.on = x.on === false;
+      }));
+    }
+    if (!confirm('Удалить это событие насовсем? (Если нужно только спрятать — нажми «Скрыть».)')) return;
+    const id = t.dataset.evDel;
+    if (editId === id) resetEv();
+    run('Удаляю событие…', () => transact('Афиша: удалено событие', async (d, ctx) => {
+      const x = d.events.find(y => y.id === id);
+      d.events = d.events.filter(y => y.id !== id);
+      return { remove: await unusedFiles(d, ctx, [x && x.img]) };
     }));
   };
 
