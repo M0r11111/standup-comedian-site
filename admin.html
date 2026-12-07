@@ -128,7 +128,7 @@ main{max-width:1100px;margin:0 auto;padding:20px clamp(16px,4vw,40px) 120px}
     <h1>Админ<span>ка</span></h1>
     <p class="dim">Вход только для своих.</p>
     <label for="l-user">Логин</label>
-    <input type="text" id="l-user" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+    <input type="text" id="l-user" value="admin" autocomplete="username" autocapitalize="none" spellcheck="false" required>
     <label for="l-pass">Пароль</label>
     <input type="password" id="l-pass" autocomplete="current-password" required>
     <button class="btn fill full" id="l-btn">Войти</button>
@@ -158,13 +158,13 @@ main{max-width:1100px;margin:0 auto;padding:20px clamp(16px,4vw,40px) 120px}
     <label for="s-token">Токен GitHub</label>
     <input type="password" id="s-token" placeholder="github_pat_…" autocomplete="off" spellcheck="false" required>
     <div class="row">
-      <div><label for="s-user">Придумай логин</label>
-        <input type="text" id="s-user" autocomplete="username" autocapitalize="none" spellcheck="false" minlength="3" required></div>
-      <div><label for="s-pass">Придумай пароль (12+ символов)</label>
-        <input type="password" id="s-pass" autocomplete="new-password" minlength="12" required></div>
+      <div><label for="s-user">Логин</label>
+        <input type="text" id="s-user" value="admin" autocomplete="username" autocapitalize="none" spellcheck="false" minlength="3" required></div>
+      <div><label for="s-pass">Придумай пароль (10+ символов)</label>
+        <input type="password" id="s-pass" autocomplete="new-password" minlength="10" required></div>
     </div>
     <label for="s-pass2">Пароль ещё раз</label>
-    <input type="password" id="s-pass2" autocomplete="new-password" minlength="12" required>
+    <input type="password" id="s-pass2" autocomplete="new-password" minlength="10" required>
     <button class="btn fill full" id="s-btn">Сохранить и войти</button>
     <div class="err" id="s-err"></div>
     <button type="button" class="link" id="to-login" hidden>← Назад ко входу</button>
@@ -476,7 +476,7 @@ main{max-width:1100px;margin:0 auto;padding:20px clamp(16px,4vw,40px) 120px}
       const r = await fetch('admin.json?t=' + Date.now(), { cache: 'no-store' });
       if (r.ok) cfg = await r.json();
     } catch {}
-    if (cfg) { show('s-login'); $('#l-user').focus(); }
+    if (cfg) { show('s-login'); $('#l-pass').focus(); }
     else openSetup(true);
   };
 
@@ -522,7 +522,7 @@ main{max-width:1100px;margin:0 auto;padding:20px clamp(16px,4vw,40px) 120px}
     err.textContent = '';
     if (!/^[\w.-]+\/[\w.-]+$/.test(repoIn)) return err.textContent = 'Репозиторий пишется так: владелец/название';
     if (user.length < 3) return err.textContent = 'Логин — минимум 3 символа';
-    if (pass.length < 12) return err.textContent = 'Пароль — минимум 12 символов (файл с зашифрованным токеном виден всем, поэтому пароль должен быть длинным)';
+    if (pass.length < 10) return err.textContent = 'Пароль — минимум 10 символов (файл с зашифрованным токеном виден всем, поэтому пароль должен быть длинным)';
     if (pass !== $('#s-pass2').value) return err.textContent = 'Пароли не совпадают';
     btn.disabled = true; btn.textContent = 'Проверяю токен…';
     try {
